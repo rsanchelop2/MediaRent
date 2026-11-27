@@ -24,7 +24,7 @@ public final class JdbcMaterialRepository {
                 SELECT id, nombre, tarifa_centimos, stock
                 FROM material
                 WHERE lower(nombre) LIKE
-                    lower('%' || replace(?, char(39), char(39) || char(39)) || '%')
+                    lower('%' || replace(replace(replace(?, '\\', '\\\\'), '%', '\\%'), '_', '\\_') || '%') ESCAPE '\\'
                 ORDER BY nombre, id
                 """;
         // Ejecutamos la consulta de búsqueda por nombre.
