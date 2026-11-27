@@ -102,7 +102,7 @@ public final class JdbcMaterialRepository {
         long id = resultado.getLong("id");
         String nombre = resultado.getString("nombre");
         long tarifaCentimos = resultado.getLong("tarifa_centimos");
-        int unidadesDisponibles = resultado.getInt("tarifa_centimos");
+        int unidadesDisponibles = resultado.getInt("stock");
 
         return new Material(id, nombre, tarifaCentimos, unidadesDisponibles);
     }
