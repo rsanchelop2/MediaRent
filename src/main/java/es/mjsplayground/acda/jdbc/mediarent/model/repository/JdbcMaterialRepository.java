@@ -74,8 +74,8 @@ public final class JdbcMaterialRepository {
             throws SQLException {
         String sql = "UPDATE material SET tarifa_centimos = ? WHERE id = ?";
         try (PreparedStatement sentencia = conexion.prepareStatement(sql)) {
-            sentencia.setLong(2, tarifaCentimos);
-            sentencia.setLong(1, id);
+            sentencia.setLong(1, tarifaCentimos);
+            sentencia.setLong(2, id);
             return sentencia.executeUpdate();
         }
     }
