@@ -54,6 +54,7 @@ public final class Database {
                 if (catalogoNuevo) {
                     insertarCatalogoInicial(sentencia);
                 }
+                crearTablaAlquiler(sentencia);
                 conexion.commit();
             } catch (SQLException fallo) {
                 try {
@@ -82,6 +83,22 @@ public final class Database {
                     nombre TEXT NOT NULL CHECK (length(nombre) BETWEEN 1 AND 80),
                     tarifa_centimos INTEGER NOT NULL CHECK (tarifa_centimos BETWEEN 1 AND 100000000),
                     stock INTEGER NOT NULL CHECK (stock BETWEEN 0 AND 2147483647)
+                )
+                """);
+    }
+
+    private void crearTablaAlquiler(Statement sentencia) throws SQLException {
+        sentencia.executeUpdate("""
+                CREATE TABLE IF NOT EXISTS alquiler (
+                    id INTEGER PRIMARY KEY,
+                    material_id INTEGER NOT NULL,
+                    cantidad INTEGER NOT NULL CHECK (cantidad BETWEEN 1 AND 2147483647),
+                    dias INTEGER NOT NULL CHECK (dias BETWEEN 1 AND 30),
+                    tarifa_diaria_centimos INTEGER NOT NULL CHECK (tarifa_diaria_centimos > 0),
+                    total_centimos INTEGER NOT NULL CHECK (total_centimos > 0),
+                    fecha_registro TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%f', 'now')),
+                    estado TEXT NOT NULL CHECK (estado IN ('ACTIVO', 'DEVUELTO')),
+                    FOREIGN KEY (material_id) REFERENCES material(id) ON DELETE RESTRICT
                 )
                 """);
     }

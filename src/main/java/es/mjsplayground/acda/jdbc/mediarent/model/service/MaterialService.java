@@ -18,9 +18,11 @@ public final class MaterialService {
 
     private final Database database;
     private final JdbcMaterialRepository materiales = new JdbcMaterialRepository();
+    private final AlquilerService alquilerService;
 
     public MaterialService(Database database) {
         this.database = database;
+        this.alquilerService = new AlquilerService(database);
     }
 
     public List<Material> listarMateriales() {
@@ -95,6 +97,10 @@ public final class MaterialService {
         validarId(materialId, "material");
 
         try (Connection conexion = database.abrir()) {
+            if (materiales.tieneHistorialAlquiler(conexion, materialId)) {
+                throw new ReglaNegocioException(
+                        "No se puede eliminar un material que tiene historial de alquileres.");
+            }
             if (materiales.eliminar(conexion, materialId) != 1) {
                 throw new ReglaNegocioException("El material seleccionado no existe.");
             }
@@ -105,15 +111,15 @@ public final class MaterialService {
     }
 
     public long registrarAlquiler(long materialId, int cantidad, int dias) {
-        throw new FuncionalidadPendienteException("El registro de alquileres está pendiente de desarrollo.");
+        return alquilerService.registrarAlquiler(materialId, cantidad, dias);
     }
 
     public List<AlquilerResumen> listarAlquileres() {
-        throw new FuncionalidadPendienteException("La consulta del historial está pendiente de desarrollo.");
+        return alquilerService.listarAlquileres();
     }
 
     public void devolverAlquiler(long alquilerId) {
-        throw new FuncionalidadPendienteException("La devolución de alquileres está pendiente de desarrollo.");
+        alquilerService.devolverAlquiler(alquilerId);
     }
 
     private void validarId(long id, String elemento) {
@@ -141,4 +147,5 @@ public final class MaterialService {
         return new PersistenciaException(
                 "No se pudo " + operacion + ". Consulta el registro técnico.", fallo);
     }
+
 }

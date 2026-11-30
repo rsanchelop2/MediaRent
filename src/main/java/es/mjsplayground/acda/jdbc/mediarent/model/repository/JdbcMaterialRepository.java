@@ -96,6 +96,42 @@ public final class JdbcMaterialRepository {
         }
     }
 
+    /** Reduce existencias únicamente si siguen siendo suficientes al ejecutar la escritura. */
+    public int descontarStock(Connection conexion, long id, int cantidad) throws SQLException {
+        String sql = "UPDATE material SET stock = stock - ? WHERE id = ? AND stock >= ?";
+        try (PreparedStatement sentencia = conexion.prepareStatement(sql)) {
+            sentencia.setInt(1, cantidad);
+            sentencia.setLong(2, id);
+            sentencia.setInt(3, cantidad);
+            return sentencia.executeUpdate();
+        }
+    }
+
+    /** Repone existencias si el resultado cabe en el tipo de stock del catálogo. */
+    public int reponerStock(Connection conexion, long id, int cantidad) throws SQLException {
+        String sql = """
+                UPDATE material
+                SET stock = stock + ?
+                WHERE id = ? AND stock <= ?
+                """;
+        try (PreparedStatement sentencia = conexion.prepareStatement(sql)) {
+            sentencia.setInt(1, cantidad);
+            sentencia.setLong(2, id);
+            sentencia.setInt(3, Integer.MAX_VALUE - cantidad);
+            return sentencia.executeUpdate();
+        }
+    }
+
+    public boolean tieneHistorialAlquiler(Connection conexion, long id) throws SQLException {
+        String sql = "SELECT 1 FROM alquiler WHERE material_id = ? LIMIT 1";
+        try (PreparedStatement consulta = conexion.prepareStatement(sql)) {
+            consulta.setLong(1, id);
+            try (ResultSet resultado = consulta.executeQuery()) {
+                return resultado.next();
+            }
+        }
+    }
+
     private List<Material> leerLista(PreparedStatement consulta) throws SQLException {
         List<Material> materiales = new ArrayList<>();
         try (ResultSet resultado = consulta.executeQuery()) {
