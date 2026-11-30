@@ -73,6 +73,14 @@ public final class JdbcMaterialRepository {
     public int actualizarTarifa(Connection conexion, long id, long tarifaCentimos)
             throws SQLException {
         String sql = "UPDATE material SET tarifa_centimos = ? WHERE id = ?";
+        if (tarifaCentimos <= 0 || tarifaCentimos >= 1000000) {
+            throw new IllegalArgumentException("La tarifa se excede del rango");
+        }
+
+        if (buscarPorId(conexion, id) == null) {
+            throw new IllegalArgumentException("El material no existe");
+        }
+
         try (PreparedStatement sentencia = conexion.prepareStatement(sql)) {
             sentencia.setLong(1, tarifaCentimos);
             sentencia.setLong(2, id);
